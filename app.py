@@ -35,10 +35,7 @@ st.sidebar.header("📂 Data Source")
 
 source = st.sidebar.radio(
     "Select Data Source",
-    [
-        "GitHub CSV",
-        "Upload CSV"
-    ]
+    ["GitHub CSV", "Upload CSV"]
 )
 
 df = None
@@ -55,7 +52,6 @@ if source == "GitHub CSV":
 
     try:
         df = pd.read_csv(github_url)
-
         st.success("✅ Lottery data loaded from GitHub")
 
     except Exception as e:
@@ -67,10 +63,7 @@ if source == "GitHub CSV":
 # =========================
 else:
 
-    uploaded_file = st.file_uploader(
-        "Upload CSV File",
-        type=["csv"]
-    )
+    uploaded_file = st.file_uploader("Upload CSV File", type=["csv"])
 
     if uploaded_file is not None:
 
@@ -90,8 +83,7 @@ else:
 # CLEAN COLUMN NAMES
 # =========================
 df.columns = (
-    df.columns
-    .str.strip()
+    df.columns.str.strip()
     .str.lower()
     .str.replace(" ", "_")
 )
@@ -122,7 +114,7 @@ st.subheader("📄 Data Preview")
 st.dataframe(df, use_container_width=True)
 
 # =========================
-# CREATE LOTTERY POOL
+# LOTTERY POOL
 # =========================
 lottery_pool = pd.concat([
     df["lottery_number_1"],
@@ -148,27 +140,18 @@ with c3:
 # =========================
 # DRAW BUTTON
 # =========================
-draw_btn = st.button(
-    "🎲 DRAW WINNER",
-    use_container_width=True
-)
+draw_btn = st.button("🎲 DRAW WINNER", use_container_width=True)
 
 # =========================
 # DRAW LOGIC
 # =========================
 if draw_btn:
 
-    used_numbers = [
-        winner["lottery_number"]
-        for winner in st.session_state.winners
-    ]
+    used_numbers = [w["lottery_number"] for w in st.session_state.winners]
 
-    available_numbers = [
-        num for num in lottery_pool
-        if num not in used_numbers
-    ]
+    available_numbers = [n for n in lottery_pool if n not in used_numbers]
 
-    if len(available_numbers) == 0:
+    if not available_numbers:
         st.warning("⚠️ No lottery numbers remaining.")
 
     else:
@@ -190,86 +173,55 @@ if draw_btn:
         st.balloons()
 
         # =========================
-        # LARGE WINNER DISPLAY (ONLY CHANGE)
+        # BIG WINNER DISPLAY (FIXED)
         # =========================
+        st.markdown("## 🏆 WINNER MEMBER ID")
         st.markdown(
-            f"""
-            <div style="
-                text-align:center;
-                padding:30px;
-                border-radius:20px;
-                background-color:#f8f9fa;
-                border:5px solid #28a745;
-                margin-top:20px;
-                margin-bottom:20px;
-            ">
+            f"<h1 style='text-align:center; font-size:90px; color:#003366;'>"
+            f"{winner_id}</h1>",
+            unsafe_allow_html=True
+        )
 
-                <h2 style="color:#006400;">
-                    🏆 WINNER MEMBER ID
-                </h2>
-
-                <div style="
-                    font-size:90px;
-                    font-weight:bold;
-                    color:#003366;
-                    margin-bottom:30px;
-                ">
-                    {winner_id}
-                </div>
-
-                <h2 style="color:#B22222;">
-                    🎟️ WINNING LOTTERY NUMBER
-                </h2>
-
-                <div style="
-                    font-size:240px;
-                    font-weight:900;
-                    color:#FF0000;
-                    line-height:1;
-                ">
-                    {winning_number}
-                </div>
-
-            </div>
-            """,
+        st.markdown("## 🎟️ WINNING LOTTERY NUMBER")
+        st.markdown(
+            f"<div style='text-align:center; font-size:240px; font-weight:900; color:red;'>"
+            f"{winning_number}</div>",
             unsafe_allow_html=True
         )
 
 # =========================
 # LATEST WINNER
 # =========================
-if len(st.session_state.winners) > 0:
+if st.session_state.winners:
 
     latest = st.session_state.winners[-1]
 
     st.subheader("🥇 Latest Winner")
 
-    a, b = st.columns(2)
+    c1, c2 = st.columns(2)
 
-    with a:
+    with c1:
         st.metric("Member ID", latest["member_id"])
 
-    with b:
+    with c2:
         st.metric("Lottery Number", latest["lottery_number"])
 
 # =========================
-# WINNER HISTORY
+# HISTORY
 # =========================
 st.subheader("📜 Winners History")
 
-if len(st.session_state.winners) == 0:
+if not st.session_state.winners:
     st.info("No winners drawn yet.")
 else:
     history_df = pd.DataFrame(st.session_state.winners)
-
     history_df.insert(0, "No", range(1, len(history_df) + 1))
-
     st.dataframe(history_df, use_container_width=True)
 
 # =========================
-# DOWNLOAD HISTORY
+# DOWNLOAD
 # =========================
-if len(st.session_state.winners) > 0:
+if st.session_state.winners:
 
     csv = history_df.to_csv(index=False).encode("utf-8")
 
@@ -286,7 +238,6 @@ if len(st.session_state.winners) > 0:
 st.divider()
 
 if st.button("🔄 Reset Draw History"):
-
     st.session_state.winners = []
     st.success("✅ Winner history cleared.")
     st.rerun()
