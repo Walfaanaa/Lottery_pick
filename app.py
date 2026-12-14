@@ -15,10 +15,8 @@ st.title("🎟️ EGSA Lottery System")
 
 # =========================
 # GITHUB DEFAULT FILE
-# =========================
 DEFAULT_GITHUB_CSV = (
-    "https://github.com/Walfaanaa/Lottery_pick/tree/main/lottery_assignment (1).csv"
-
+    "https://raw.githubusercontent.com/Walfaanaa/Lottery_pick/main/lottery_assignment%20%281%29.csv"
 )
 
 # =========================
